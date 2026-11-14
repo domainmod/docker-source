@@ -4,6 +4,10 @@ This repository contains the source code for our official DomainMOD Docker conta
 
 Each image is built from the DomainMOD release it's tagged with: the build clones DomainMOD from GitHub at that release tag, so the application code isn't kept in this repository.
 
+## Task Scheduler
+
+The container runs DomainMOD's Task Scheduler for you: cron inside the container runs `cron.php` every 10 minutes, so there's no cron job to set up on the host. It runs from the command line, so it works whether or not you've given `cron.php` a key in `config.inc.php`.
+
 ## Optional encrypted database connections
 
 DomainMOD 4.24.0 and later can encrypt the connection to the database and check the server's certificate. Set these environment variables to add the matching settings to `config.inc.php`:
