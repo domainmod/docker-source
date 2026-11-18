@@ -30,11 +30,12 @@ VERSION_FULL="${TAG#v}"
 PLATFORMS="linux/amd64,linux/arm64,linux/arm/v7"
 
 # Work in the script's own folder (the Dockerfile's build context). One build at a time: the lock is held until
-# the script exits, so a second run can't replace source/ under the first. Always remove the clone on exit.
+# the script exits, so a second run can't replace source/ under the first. Always remove the clone and its export on
+# exit.
 cd "$(dirname "$0")"
 exec 9>/tmp/domainmod-build-and-push.lock  # outside ~/build, so the nightly git backup never picks it up
 flock -n 9 || { echo "Another build is running; stopped." >&2; exit 1; }
-trap 'rm -Rf source base-refresh-count.tmp' EXIT
+trap 'rm -Rf source source-export base-refresh-count.tmp' EXIT
 
 # The refresh counter is never recreated: falling back to 0 could reuse layers cached before a --refresh. If it's lost,
 # write a value higher than any used before (the current Unix time always is): date +%s > base-refresh-count
@@ -68,6 +69,18 @@ if [ "$TAG" = "$NEWEST" ]; then
 else
     echo "Note: $TAG isn't the newest tag ($NEWEST), so only :$VERSION_FULL is pushed"
 fi
+
+# Build from an export of the tag, not the clone's working tree, so the image holds exactly the release zip's files:
+# git archive honours DomainMOD's export-ignore rules (such as /tests), which a clone doesn't
+rm -Rf source-export
+mkdir source-export
+git -C source archive "$VERSION_COMMIT_ID" | tar -x -C source-export
+if [ -e source-export/tests ] || [ ! -f source-export/version.txt ]; then
+    echo "The export of $TAG still has tests/ or has no version.txt. Stopped." >&2
+    exit 1
+fi
+rm -Rf source
+mv source-export source
 
 echo "Commit:    $VERSION_COMMIT_ID"
 echo "Tags:      ${TAGS[*]}"

@@ -1,4 +1,4 @@
-FROM php:8.2.35-apache
+FROM php:8.5.12-apache
 # Changing BASE_REFRESH (build-and-push.sh sets it from the month and base-refresh-count) rebuilds every layer
 ARG BASE_REFRESH
 ENV CUSER=domainmod
@@ -82,7 +82,6 @@ COPY entrypoint.sh /usr/local/bin
 COPY php.ini /usr/local/etc/php/php.ini
 COPY source/ /var/www/new_version/
 RUN chmod 0644 /etc/cron.d/cron \
-    && crontab /etc/cron.d/cron \
     && mkdir -p /var/log/cron \
     && chmod +x /usr/local/bin/entrypoint.sh
 # Set per build, so they come after every RUN and never invalidate the cached layers above

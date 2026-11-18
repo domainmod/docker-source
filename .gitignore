@@ -1,5 +1,6 @@
-# Made by build-and-push.sh while it runs: the DomainMOD source it clones, and the refresh counter's temporary file
+# Made by build-and-push.sh while it runs: the DomainMOD source it clones, its export, and the refresh counter's temporary file
 source/
+source-export/
 base-refresh-count.tmp
 # The build server's refresh counter (see build-and-push.sh), which stays with the server's copy
 base-refresh-count
