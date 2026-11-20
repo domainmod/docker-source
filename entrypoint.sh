@@ -1,5 +1,6 @@
 #!/bin/bash
-printenv | grep -v "no_proxy" >> /etc/environment
+# Every variable is copied to /etc/environment for cron, apart from the MFA key, which only config.inc.php needs.
+env -u DOMAINMOD_SECRET_KEY printenv | grep -v "no_proxy" >> /etc/environment
 
 usermod -u ${PUID} domainmod
 groupmod -g ${PGID} domainmod
@@ -31,6 +32,11 @@ if [ -n "${DOMAINMOD_DB_SSL_MODE:-}" ]; then
 fi
 if [ -n "${DOMAINMOD_DB_SSL_CA:-}" ]; then
     { printf "\$dbsslca = '"; php_quote "$DOMAINMOD_DB_SSL_CA"; printf "';\n"; } >> $OUTPUT_CONFIG_FILE
+fi
+
+# Optional key that encrypts MFA secrets (DomainMOD 4.27.0+). Written the same way, only when it's set.
+if [ -n "${DOMAINMOD_SECRET_KEY:-}" ]; then
+    { printf "\$secret_key = '"; php_quote "$DOMAINMOD_SECRET_KEY"; printf "';\n"; } >> $OUTPUT_CONFIG_FILE
 fi
 
 chown -R domainmod:domainmod /var/www/html

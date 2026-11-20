@@ -20,3 +20,9 @@ DomainMOD 4.24.0 and later can encrypt the connection to the database and check 
 - `DOMAINMOD_DB_SSL_CA`: for `verify`, the path inside the container to the CA certificate that signed the database server's certificate (mount it into the container); the system's trusted CAs are used when it's not set
 
 See the User Guide for details: <https://domainmod.org/docs/userguide/database-encryption/>
+
+## Optional MFA key
+
+DomainMOD 4.27.0 and later can encrypt each user's MFA secret, so a copy of the database (such as a backup) doesn't give away the second step. Set `DOMAINMOD_SECRET_KEY` to a long random value to add the matching setting to `config.inc.php`. Secrets saved before the key was set are encrypted the next time each user signs in with a code from their authenticator app, so backups taken before then still include them.
+
+Keep the key safe with your other container settings, such as your Compose file or a password manager: it isn't in DomainMOD's backups. Use the same value whenever you create the container again or restore a backup on a new server. If the key is lost or changed, users with MFA on need a recovery code or an administrator's reset to sign in.
