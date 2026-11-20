@@ -30,6 +30,8 @@ ENV LOCALE25="ur_PK UTF-8"
 ENV LOCALE26="vi_VN UTF-8"
 ENV PGID=1000
 ENV PUID=1000
+# Tells DomainMOD's Upgrade page (4.27.0 and later) that it's running in the official image, so it shows the Docker steps
+ENV DOMAINMOD_INSTALL_TYPE=docker
 RUN echo "Base refresh: ${BASE_REFRESH}" \
     && echo "ServerName localhost" >> /etc/apache2/apache2.conf \
     && groupadd --gid "${PGID}" -r $CUSER && useradd -u "${PUID}" -r -g $CUSER -d /usr/src/$CUSER -s /sbin/nologin -c "Docker Image User" $CUSER \

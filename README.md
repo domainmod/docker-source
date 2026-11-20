@@ -4,6 +4,10 @@ This repository contains the source code for our official DomainMOD Docker conta
 
 Each image is built from the DomainMOD release it's tagged with: the build clones DomainMOD from GitHub at that release tag, so the application code isn't kept in this repository.
 
+## Upgrading
+
+The image sets `DOMAINMOD_INSTALL_TYPE=docker`, so DomainMOD's Upgrade page (Administration > Upgrade, in 4.27.0 and later) knows it's running in this image and shows the Docker steps: pull the new image, then create the container again from it.
+
 ## Task Scheduler
 
 The container runs DomainMOD's Task Scheduler for you: cron inside the container runs `cron.php` every 10 minutes, so there's no cron job to set up on the host. It runs from the command line, so it works whether or not you've given `cron.php` a key in `config.inc.php`.
