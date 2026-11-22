@@ -1,0 +1,55 @@
+# DomainMOD with a MariaDB database. Copy .env.example to .env in the same folder, set the passwords in it, then run:
+#   docker compose up --wait
+# The settings come from .env, so this file holds no passwords. See README.md for details.
+services:
+  app:
+    image: domainmod/domainmod:latest
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      TZ: ${TZ:-Etc/UTC}
+      DOMAINMOD_WEB_ROOT: ${DOMAINMOD_WEB_ROOT:-}
+      DOMAINMOD_DATABASE_HOST: db
+      DOMAINMOD_DATABASE: ${DOMAINMOD_DATABASE:-domainmod}
+      DOMAINMOD_USER: ${DOMAINMOD_USER:-domainmod}
+      DOMAINMOD_PASSWORD: ${DOMAINMOD_PASSWORD:?Set DOMAINMOD_PASSWORD in .env}
+      DOMAINMOD_SECRET_KEY: ${DOMAINMOD_SECRET_KEY:-}
+    volumes:
+      - app:/var/www/html
+    ports:
+      - ${DOMAINMOD_PORT:-8080}:80
+    # The same check as the image's own HEALTHCHECK, so it also applies to images built before it was added
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "--noproxy", "*", "-o", "/dev/null", "http://localhost/manifest.php"]
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+      retries: 3
+    restart: unless-stopped
+
+  db:
+    image: mariadb:11.8
+    environment:
+      TZ: ${TZ:-Etc/UTC}
+      MARIADB_DATABASE: ${DOMAINMOD_DATABASE:-domainmod}
+      MARIADB_USER: ${DOMAINMOD_USER:-domainmod}
+      MARIADB_PASSWORD: ${DOMAINMOD_PASSWORD:?Set DOMAINMOD_PASSWORD in .env}
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:?Set MARIADB_ROOT_PASSWORD in .env}
+      # Only lets root sign in from inside the database container, since DomainMOD uses its own account
+      MARIADB_ROOT_HOST: localhost
+    volumes:
+      - db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  app:
+  db:

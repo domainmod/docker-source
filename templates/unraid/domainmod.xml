@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>DomainMOD</Name>
+  <Repository>domainmod/domainmod:latest</Repository>
+  <Registry>https://hub.docker.com/r/domainmod/domainmod</Registry>
+  <Network>bridge</Network>
+  <Shell>bash</Shell>
+  <Privileged>false</Privileged>
+  <Support>https://support.domainmod.org</Support>
+  <Project>https://domainmod.org</Project>
+  <ReadMe>https://raw.githubusercontent.com/domainmod/docker-source/master/README.md</ReadMe>
+  <TemplateURL>https://raw.githubusercontent.com/domainmod/docker-source/master/templates/unraid/domainmod.xml</TemplateURL>
+  <Icon>https://raw.githubusercontent.com/domainmod/domainmod/master/images/icons/icon-512.png</Icon>
+  <WebUI>http://[IP]:[PORT:80]/</WebUI>
+  <Overview>DomainMOD is a free, open source, self-hosted application for managing your domains, hosting, SSL certificates, and other internet assets in one place.[br][br]DomainMOD needs a MariaDB database, so install a MariaDB container from Community Apps first, with a database, a user, and a password for DomainMOD (most MariaDB templates create them the first time they start, from settings such as MYSQL_DATABASE, MYSQL_USER, and MYSQL_PASSWORD). Then enter the same three values here, with your Unraid server's IP address as the database host. DomainMOD always connects on port 3306, so MariaDB's port must be published as 3306 on your server (or, if both containers are on the same custom Docker network, enter the MariaDB container's name as the host instead, and no port needs publishing).[br][br]Once the container has started, open the WebUI to run the installer, where you choose the administrator's username and password. Run it straight away, since until then anyone who can reach DomainMOD can set it up. The container runs DomainMOD's Task Scheduler for you, so there's no cron job to set up. All of your DomainMOD data is in the database, so make sure MariaDB's appdata is backed up. Keep DomainMOD's own appdata while a restore is still finishing, since its progress is kept there.</Overview>
+  <Category>Network:Management Productivity: Tools:Utilities</Category>
+  <Requires>A MariaDB container, installed from Community Apps before DomainMOD</Requires>
+  <ExtraSearchTerms>domain domains ssl certificate registrar dns expiration</ExtraSearchTerms>
+  <License>GPLv3</License>
+  <Config Name="WebUI Port" Target="80" Default="8080" Mode="tcp" Description="The port DomainMOD's web interface answers on." Type="Port" Display="always" Required="true" Mask="false">8080</Config>
+  <Config Name="Appdata" Target="/var/www/html" Default="/mnt/user/appdata/domainmod" Mode="rw" Description="DomainMOD's application files and generated config. Your data is in the MariaDB database, not here." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/domainmod</Config>
+  <Config Name="Database Host" Target="DOMAINMOD_DATABASE_HOST" Default="" Description="Your Unraid server's IP address, MariaDB's own IP address if it has one (such as on br0), or the MariaDB container's name if both containers are on the same custom Docker network. DomainMOD connects on port 3306, so MariaDB must be reachable on that port." Type="Variable" Display="always" Required="true" Mask="false"></Config>
+  <Config Name="Database Name" Target="DOMAINMOD_DATABASE" Default="domainmod" Description="The database you created for DomainMOD in MariaDB. Use letters, numbers, and underscores only, since it's written into DomainMOD's config file as it is." Type="Variable" Display="always" Required="true" Mask="false">domainmod</Config>
+  <Config Name="Database User" Target="DOMAINMOD_USER" Default="domainmod" Description="The MariaDB account DomainMOD uses to connect to its database. Use letters, numbers, and underscores only, since it's written into DomainMOD's config file as it is." Type="Variable" Display="always" Required="true" Mask="false">domainmod</Config>
+  <Config Name="Database Password" Target="DOMAINMOD_PASSWORD" Default="" Description="The database user's password. Use letters and numbers only, since it's written into DomainMOD's config file as it is." Type="Variable" Display="always" Required="true" Mask="true"></Config>
+  <Config Name="MFA Key" Target="DOMAINMOD_SECRET_KEY" Default="" Description="Optional (DomainMOD 4.27.0 and later). A long random value, such as the output of openssl rand -hex 32, that encrypts each user's MFA secret. Keep a copy somewhere safe: it isn't in DomainMOD's backups, and if it's lost, users with MFA on need a recovery code or an administrator's reset to sign in." Type="Variable" Display="always" Required="false" Mask="true"></Config>
+  <Config Name="Web Root" Target="DOMAINMOD_WEB_ROOT" Default="" Description="Leave this blank unless DomainMOD runs in a subfolder behind a reverse proxy, such as /domainmod for example.com/domainmod." Type="Variable" Display="advanced" Required="false" Mask="false"></Config>
+  <Config Name="Database Encryption" Target="DOMAINMOD_DB_SSL_MODE" Default="" Description="Optional (DomainMOD 4.24.0 and later): auto (the default when it's blank), verify, or off. See https://domainmod.org/docs/userguide/database-encryption/" Type="Variable" Display="advanced" Required="false" Mask="false"></Config>
+  <Config Name="Database CA Certificate" Target="DOMAINMOD_DB_SSL_CA" Default="" Description="Optional, for verify: the path inside the container to the CA certificate that signed the database server's certificate (map it in with a path). The system's trusted CAs are used when it's blank." Type="Variable" Display="advanced" Required="false" Mask="false"></Config>
+  <Config Name="PUID" Target="PUID" Default="99" Description="The user ID DomainMOD's files are owned by." Type="Variable" Display="advanced" Required="true" Mask="false">99</Config>
+  <Config Name="PGID" Target="PGID" Default="100" Description="The group ID DomainMOD's files are owned by." Type="Variable" Display="advanced" Required="true" Mask="false">100</Config>
+</Container>

@@ -2,8 +2,14 @@
 # Every variable is copied to /etc/environment for cron, apart from the MFA key, which only config.inc.php needs.
 env -u DOMAINMOD_SECRET_KEY printenv | grep -v "no_proxy" >> /etc/environment
 
-usermod -u ${PUID} domainmod
-groupmod -g ${PGID} domainmod
+usermod -u "${PUID}" domainmod
+# Unraid's usual PGID of 100 is the image's "users" group, so -o lets domainmod share that one group ID. Any other ID
+# that's already taken, such as a system group's, is refused as before.
+if [ "$(getent group "${PGID}" | cut -d: -f1)" = "users" ]; then
+    groupmod -o -g "${PGID}" domainmod
+else
+    groupmod -g "${PGID}" domainmod
+fi
 su -s /bin/bash -c 'id' domainmod
 
 if [ -n "$(ls -A /var/www/new_version)" ]; then
@@ -40,6 +46,9 @@ if [ -n "${DOMAINMOD_SECRET_KEY:-}" ]; then
 fi
 
 chown -R domainmod:domainmod /var/www/html
+# DomainMOD 4.27.0 and later need Apache and cron.php to write to temp/, even on an older volume whose temp/ isn't
+# writable by its owner.
+chmod -R u+rwX /var/www/html/temp
 
 service cron start
 

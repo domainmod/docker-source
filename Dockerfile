@@ -30,6 +30,10 @@ ENV LOCALE25="ur_PK UTF-8"
 ENV LOCALE26="vi_VN UTF-8"
 ENV PGID=1000
 ENV PUID=1000
+# Apache runs as the same user as the cron job and the app's files (DomainMOD 4.27.0 and later need the web server and
+# cron.php to both write to temp/), not the base image's www-data
+ENV APACHE_RUN_USER=domainmod
+ENV APACHE_RUN_GROUP=domainmod
 # Tells DomainMOD's Upgrade page (4.27.0 and later) that it's running in the official image, so it shows the Docker steps
 ENV DOMAINMOD_INSTALL_TYPE=docker
 RUN echo "Base refresh: ${BASE_REFRESH}" \
@@ -101,6 +105,10 @@ LABEL org.opencontainers.image.authors='greg@domainmod.org, greg@chetcuti.com' \
       org.opencontainers.image.url='https://domainmod.org/docker/' \
       org.opencontainers.image.vendor='DomainMOD, Greg Chetcuti' \
       org.opencontainers.image.version="$SOFTWARE_VERSION"
+# manifest.php (DomainMOD 4.26.0 and later) runs PHP but needs no database or sign-in, so a database outage doesn't
+# mark the app unhealthy. It answers 404 until the entrypoint has written config.inc.php, which the start period covers.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
+    CMD curl -fsS --noproxy '*' -o /dev/null http://localhost/manifest.php || exit 1
 EXPOSE 80
 ENTRYPOINT ["bash", "entrypoint.sh"]
 CMD ["/usr/sbin/apache2ctl", "-D", "FOREGROUND"]

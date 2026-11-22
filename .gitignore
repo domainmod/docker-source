@@ -4,3 +4,5 @@ source-export/
 base-refresh-count.tmp
 # The build server's refresh counter (see build-and-push.sh), which stays with the server's copy
 base-refresh-count
+# Your own Compose settings (passwords), made from .env.example
+.env

@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<CommunityApplications>
+  <Profile>This repository holds the source of DomainMOD's official Docker image and its Community Applications template. DomainMOD is a self-hosted open source application for managing your domains and other internet assets in one place. For help using DomainMOD, please visit the [DomainMOD Support Portal](https://support.domainmod.org).</Profile>
+  <Icon>https://raw.githubusercontent.com/domainmod/domainmod/master/images/icons/icon-512.png</Icon>
+  <WebPage>https://github.com/domainmod/docker-source</WebPage>
+</CommunityApplications>
