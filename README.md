@@ -8,11 +8,11 @@ Each image is built from the DomainMOD release it's tagged with: the build clone
 
 [`docker-compose.yml`](docker-compose.yml) runs DomainMOD with a MariaDB database. Download it and [`.env.example`](.env.example) into a new folder, then:
 
-1. Copy `.env.example` to `.env` and set `DOMAINMOD_PASSWORD` and `MARIADB_ROOT_PASSWORD` in it. Use letters and numbers only, such as the output of `openssl rand -hex 24`.
-2. Keep `.env` private (`chmod 600 .env`). The passwords live there, not in the Compose file.
+1. Copy `.env.example` to `.env` and make it private (`chmod 600 .env`) before you add any passwords. The passwords live there, not in the Compose file.
+2. Set `DOMAINMOD_PASSWORD` and `MARIADB_ROOT_PASSWORD` in `.env`. Use letters and numbers only, such as the output of `openssl rand -hex 24`.
 3. Run `docker compose up --wait`, which returns once both containers pass their healthchecks, then open `http://your-server:8080` (or the port you set as `DOMAINMOD_PORT`). If it reports an error instead, `docker compose ps` and `docker compose logs` show what went wrong.
 
-The first time you open it, the installer asks you to choose the administrator account's username and password. Run it straight away, since until then anyone who can reach the port can set it up.
+The first time you open it, the installer asks you to choose the administrator account's username and password. Run it before you do anything else, since until it's finished, anyone who can reach the port can set it up.
 
 The MariaDB image has no 32-bit ARM (armv7) build, so on a 32-bit ARM system, use a MariaDB or MySQL image that has one, and change the `db` service's settings and healthcheck to match that image.
 
