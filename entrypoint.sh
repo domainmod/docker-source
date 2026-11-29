@@ -43,8 +43,8 @@ if [ -n "${DOMAINMOD_DB_SSL_CA:-}" ]; then
     { printf "\$dbsslca = '"; php_quote "$DOMAINMOD_DB_SSL_CA"; printf "';\n"; } >> $OUTPUT_CONFIG_FILE
 fi
 
-# Optional key that encrypts MFA secrets (DomainMOD 4.27.0+) and saved credentials (4.28.0+), and the previous key,
-# kept only while changing it (4.28.0+). Written the same way, only when they're set.
+# Optional key that encrypts MFA secrets (DomainMOD 4.27.0+) and saved credentials (5.0.0+), and the previous key,
+# kept only while changing it (5.0.0+). Written the same way, only when they're set.
 if [ -n "${DOMAINMOD_SECRET_KEY:-}" ]; then
     { printf "\$secret_key = '"; php_quote "$DOMAINMOD_SECRET_KEY"; printf "';\n"; } >> $OUTPUT_CONFIG_FILE
 fi
