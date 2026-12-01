@@ -96,7 +96,7 @@ ARG BUILD_DATE
 ARG SOFTWARE_VERSION
 LABEL org.opencontainers.image.authors='greg@domainmod.org, greg@chetcuti.com' \
       org.opencontainers.image.created="$BUILD_DATE" \
-      org.opencontainers.image.description='DomainMOD is a self-hosted open source application used to manage your domains and other Internet assets in a central location' \
+      org.opencontainers.image.description='DomainMOD is a free, open source, self-hosted manager for your domains, hosting, and SSL certificates, with renewal reminders and cost reports' \
       org.opencontainers.image.documentation='https://domainmod.org/docker/' \
       org.opencontainers.image.licenses='GPLv3' \
       org.opencontainers.image.revision="$COMMIT_ID" \
