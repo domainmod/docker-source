@@ -54,6 +54,40 @@ fi
 # The keys are in config.inc.php now, so neither is left in cron's or Apache's environment
 unset DOMAINMOD_SECRET_KEY DOMAINMOD_PREVIOUS_SECRET_KEY
 
+# Optional outbound request settings (DomainMOD 5.01.0+, see README.md). Each is written to config.inc.php only when
+# it's set: DOMAINMOD_PRIVATE_HOSTS (allow or block), the host:port exceptions for SMTP, the Data Warehouse, and single
+# sign-on, and the blocked ranges. The lists are comma-separated, and each item is trimmed and written as its own PHP
+# single-quoted string.
+php_list() {
+    local items item first=1
+    # a value set over several lines counts each line break as a comma, so no line is dropped
+    IFS=',' read -r -a items <<< "${1//$'\n'/,}"
+    printf 'array('
+    for item in "${items[@]}"; do
+        item="${item#"${item%%[![:space:]]*}"}"
+        item="${item%"${item##*[![:space:]]}"}"
+        [ -n "$item" ] || continue
+        [ "$first" -eq 1 ] || printf ', '
+        printf "'"; php_quote "$item"; printf "'"
+        first=0
+    done
+    printf ')'
+}
+if [ -n "${DOMAINMOD_PRIVATE_HOSTS:-}" ]; then
+    { printf "\$private_hosts = '"; php_quote "$DOMAINMOD_PRIVATE_HOSTS"; printf "';\n"; } >> $OUTPUT_CONFIG_FILE
+fi
+if [ -n "${DOMAINMOD_SMTP_HOST_EXCEPTIONS:-}${DOMAINMOD_DW_HOST_EXCEPTIONS:-}${DOMAINMOD_SSO_HOST_EXCEPTIONS:-}" ]; then
+    {
+        printf "\$private_host_exceptions = array('smtp' => "; php_list "${DOMAINMOD_SMTP_HOST_EXCEPTIONS:-}"
+        printf ", 'dw' => "; php_list "${DOMAINMOD_DW_HOST_EXCEPTIONS:-}"
+        printf ", 'sso' => "; php_list "${DOMAINMOD_SSO_HOST_EXCEPTIONS:-}"
+        printf ");\n"
+    } >> $OUTPUT_CONFIG_FILE
+fi
+if [ -n "${DOMAINMOD_BLOCKED_RANGES:-}" ]; then
+    { printf "\$blocked_ranges = "; php_list "$DOMAINMOD_BLOCKED_RANGES"; printf ";\n"; } >> $OUTPUT_CONFIG_FILE
+fi
+
 chown -R domainmod:domainmod /var/www/html
 # DomainMOD 4.27.0 and later need Apache and cron.php to write to temp/, even on an older volume whose temp/ isn't
 # writable by its owner.
