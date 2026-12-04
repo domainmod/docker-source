@@ -2,7 +2,7 @@ This repository contains the source code for our official DomainMOD Docker conta
 
 <https://hub.docker.com/r/domainmod/domainmod>
 
-Each image is built from the DomainMOD release it's tagged with: the build clones DomainMOD from GitHub at that release tag, so the application code isn't kept in this repository.
+Each image is built from the DomainMOD release it's tagged with: the build clones DomainMOD from GitHub, then copies in a `git archive` export of that release tag, so the image holds the same files as the release zip, and the application code isn't kept in this repository.
 
 ## Running with Docker Compose
 

@@ -1,7 +1,23 @@
 #!/bin/bash
 # Every variable is copied to /etc/environment for cron, apart from the MFA key and the previous one, which only
-# config.inc.php needs.
-env -u DOMAINMOD_SECRET_KEY -u DOMAINMOD_PREVIOUS_SECRET_KEY printenv | grep -v "no_proxy" >> /etc/environment
+# config.inc.php needs. The image's own /etc/environment is saved the first time the container starts, and the file is
+# rebuilt from that copy on every start, so restarts don't add the variables again.
+# The copy is moved into place only once it's complete, and /etc/environment is left as it is if it couldn't be made.
+if [ ! -e /etc/environment.image ]; then
+    if [ -e /etc/environment ]; then
+        cp -p /etc/environment /etc/environment.image.tmp && mv /etc/environment.image.tmp /etc/environment.image
+    else
+        : > /etc/environment.image
+    fi
+fi
+if [ -e /etc/environment.image ]; then
+    {
+        cat /etc/environment.image
+        # a copy whose last line has no line break gets one, so the first variable isn't joined to it
+        [ -z "$(tail -c 1 /etc/environment.image)" ] || echo
+        env -u DOMAINMOD_SECRET_KEY -u DOMAINMOD_PREVIOUS_SECRET_KEY printenv | grep -v "no_proxy"
+    } > /etc/environment
+fi
 
 usermod -u "${PUID}" domainmod
 # Unraid's usual PGID of 100 is the image's "users" group, so -o lets domainmod share that one group ID. Any other ID
