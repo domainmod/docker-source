@@ -36,8 +36,14 @@ ENV APACHE_RUN_USER=domainmod
 ENV APACHE_RUN_GROUP=domainmod
 # Tells DomainMOD's Upgrade page (4.27.0 and later) that it's running in the official image, so it shows the Docker steps
 ENV DOMAINMOD_INSTALL_TYPE=docker
+# AcceptFilter none: Apache's Linux default (TCP_DEFER_ACCEPT) holds a new connection back until data arrives. When a
+# reverse proxy sends a TCP keepalive probe on a spare connection that hasn't carried a request yet, its first request
+# can then wait up to about 30 seconds. The base image enables mod_reqtimeout, which still closes a new connection that
+# doesn't send its request headers in time.
 RUN echo "Base refresh: ${BASE_REFRESH}" \
     && echo "ServerName localhost" >> /etc/apache2/apache2.conf \
+    && echo "AcceptFilter http none" >> /etc/apache2/apache2.conf \
+    && echo "AcceptFilter https none" >> /etc/apache2/apache2.conf \
     && groupadd --gid "${PGID}" -r $CUSER && useradd -u "${PUID}" -r -g $CUSER -d /usr/src/$CUSER -s /sbin/nologin -c "Docker Image User" $CUSER \
     && apt-get update \
     && apt-get install -y \
