@@ -71,9 +71,9 @@ fi
 unset DOMAINMOD_SECRET_KEY DOMAINMOD_PREVIOUS_SECRET_KEY
 
 # Optional outbound request settings (DomainMOD 5.01.0+, see README.md). Each is written to config.inc.php only when
-# it's set: DOMAINMOD_PRIVATE_HOSTS (allow or block), the host:port exceptions for SMTP, the Data Warehouse, and single
-# sign-on, and the blocked ranges. The lists are comma-separated, and each item is trimmed and written as its own PHP
-# single-quoted string.
+# it's set: DOMAINMOD_PRIVATE_HOSTS (allow or block), the host:port exceptions for SMTP, the Data Warehouse, single
+# sign-on, and For Sale publishing, and the blocked ranges. The lists are comma-separated, and each item is trimmed
+# and written as its own PHP single-quoted string.
 php_list() {
     local items item first=1
     # a value set over several lines counts each line break as a comma, so no line is dropped
@@ -92,11 +92,13 @@ php_list() {
 if [ -n "${DOMAINMOD_PRIVATE_HOSTS:-}" ]; then
     { printf "\$private_hosts = '"; php_quote "$DOMAINMOD_PRIVATE_HOSTS"; printf "';\n"; } >> $OUTPUT_CONFIG_FILE
 fi
-if [ -n "${DOMAINMOD_SMTP_HOST_EXCEPTIONS:-}${DOMAINMOD_DW_HOST_EXCEPTIONS:-}${DOMAINMOD_SSO_HOST_EXCEPTIONS:-}" ]; then
+if [ -n "${DOMAINMOD_SMTP_HOST_EXCEPTIONS:-}${DOMAINMOD_DW_HOST_EXCEPTIONS:-}" ] \
+    || [ -n "${DOMAINMOD_SSO_HOST_EXCEPTIONS:-}${DOMAINMOD_PUBLISH_HOST_EXCEPTIONS:-}" ]; then
     {
         printf "\$private_host_exceptions = array('smtp' => "; php_list "${DOMAINMOD_SMTP_HOST_EXCEPTIONS:-}"
         printf ", 'dw' => "; php_list "${DOMAINMOD_DW_HOST_EXCEPTIONS:-}"
         printf ", 'sso' => "; php_list "${DOMAINMOD_SSO_HOST_EXCEPTIONS:-}"
+        printf ", 'publish' => "; php_list "${DOMAINMOD_PUBLISH_HOST_EXCEPTIONS:-}"
         printf ");\n"
     } >> $OUTPUT_CONFIG_FILE
 fi
