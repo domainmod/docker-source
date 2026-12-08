@@ -70,6 +70,13 @@ fi
 # The keys are in config.inc.php now, so neither is left in cron's or Apache's environment
 unset DOMAINMOD_SECRET_KEY DOMAINMOD_PREVIOUS_SECRET_KEY
 
+# Optional trusted reverse proxies (DomainMOD 5.01.0+, see README.md), whose X-Forwarded-For header the Sign-In Log and
+# the wrong-password limits read. Written to config.inc.php as a PHP single-quoted string, only when it's set. DomainMOD
+# splits the list itself, at commas and whitespace, and leaves out any entry that isn't an address or a CIDR range.
+if [ -n "${DOMAINMOD_TRUSTED_PROXIES:-}" ]; then
+    { printf "\$trusted_proxies = '"; php_quote "$DOMAINMOD_TRUSTED_PROXIES"; printf "';\n"; } >> $OUTPUT_CONFIG_FILE
+fi
+
 # Optional outbound request settings (DomainMOD 5.01.0+, see README.md). Each is written to config.inc.php only when
 # it's set: DOMAINMOD_PRIVATE_HOSTS (allow or block), the host:port exceptions for SMTP, the Data Warehouse, single
 # sign-on, and For Sale publishing, and the blocked ranges. The lists are comma-separated, and each item is trimmed
